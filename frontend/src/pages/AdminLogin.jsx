@@ -54,7 +54,7 @@ export default function AdminLogin() {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-6" data-testid="admin-login-page">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-extrabold" data-testid="admin-login-title">Glazing Hub Admin</CardTitle>
+          <CardTitle className="text-3xl font-extrabold" data-testid="admin-login-title">Saadya Solution Admin</CardTitle>
           <CardDescription>Manage your products, services, and inquiries</CardDescription>
         </CardHeader>
         <CardContent>
