@@ -253,8 +253,6 @@ export default function AdminDashboard() {
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="Windows">Windows</SelectItem>
-                              <SelectItem value="Doors">Doors</SelectItem>
-                              <SelectItem value="Conservatories">Conservatories</SelectItem>
                               <SelectItem value="Other">Other</SelectItem>
                             </SelectContent>
                           </Select>
