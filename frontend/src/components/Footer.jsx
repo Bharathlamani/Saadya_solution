@@ -26,10 +26,10 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider">Products</h4>
             <ul className="space-y-2 text-sm">
-              <li><span className="text-slate-400">UPVC Windows</span></li>
-              <li><span className="text-slate-400">UPVC Doors</span></li>
-              <li><span className="text-slate-400">Conservatories</span></li>
-              <li><span className="text-slate-400">Extensions</span></li>
+              <li><span className="text-slate-400">Casement Windows</span></li>
+              <li><span className="text-slate-400">Sliding Windows</span></li>
+              <li><span className="text-slate-400">Tilt & Turn Windows</span></li>
+              <li><span className="text-slate-400">Bay Windows</span></li>
             </ul>
           </div>
 
