@@ -85,7 +85,7 @@ class PaymentTransaction(Base):
     currency = Column(String(10), default='gbp')
     payment_status = Column(String(50), default='pending')
     status = Column(String(50), default='initiated')
-    metadata = Column(JSON, default={})
+    transaction_metadata = Column(JSON, default={})
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
