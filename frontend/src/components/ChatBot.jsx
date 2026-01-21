@@ -20,7 +20,7 @@ export default function ChatBot() {
     if (isOpen && messages.length === 0) {
       setMessages([{
         role: "assistant",
-        content: "Hello! I'm here to help you with UPVC windows and doors. How can I assist you today?"
+        content: "Hello! I'm here to help you with UPVC windows. How can I assist you today?"
       }]);
     }
   }, [isOpen, messages.length]);
