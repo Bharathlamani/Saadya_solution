@@ -20,7 +20,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="flex items-center" data-testid="nav-logo">
-            <span className="text-2xl font-extrabold text-slate-900 tracking-tight">Glazing Hub</span>
+            <span className="text-2xl font-extrabold text-slate-900 tracking-tight">Saadya Solution</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
