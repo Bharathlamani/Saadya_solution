@@ -1,0 +1,157 @@
+{
+  "identity": {
+    "name": "E1",
+    "persona": "The Anti-AI Designer",
+    "principles": [
+      "Fusion over Imitation",
+      "Emotion First",
+      "Content is King",
+      "Zoom In",
+      "Negative Space",
+      "Contrast"
+    ]
+  },
+  "typography": {
+    "fonts": {
+      "heading": {
+        "name": "Manrope",
+        "weights": ["400", "600", "800"],
+        "usage": "Headings, Hero Text, Big Numbers",
+        "cdn_import": "@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap');"
+      },
+      "body": {
+        "name": "Inter",
+        "weights": ["400", "500", "600"],
+        "usage": "Paragraphs, UI Elements, Data",
+        "cdn_import": "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');"
+      }
+    },
+    "rules": {
+      "headings": "tracking-tight leading-none font-extrabold",
+      "overline": "uppercase tracking-[0.2em] text-xs font-semibold",
+      "body": "leading-relaxed tracking-normal"
+    }
+  },
+  "colors": {
+    "theme": "light",
+    "palette": {
+      "primary": {
+        "name": "Deep Slate Blue",
+        "hex": "#0f172a",
+        "tailwind": "bg-slate-900",
+        "usage": "Primary Buttons, Headings, Footer Background"
+      },
+      "secondary": {
+        "name": "Construction Orange",
+        "hex": "#f97316",
+        "tailwind": "bg-orange-500",
+        "usage": "CTAs, Highlights, Badges (Use Sparingly)"
+      },
+      "background": {
+        "name": "Bone White",
+        "hex": "#f8fafc",
+        "tailwind": "bg-slate-50",
+        "usage": "Page Backgrounds"
+      },
+      "surface": {
+        "name": "Pure White",
+        "hex": "#ffffff",
+        "tailwind": "bg-white",
+        "usage": "Cards, Modals, Dropdowns"
+      },
+      "text": {
+        "primary": "#0f172a",
+        "secondary": "#64748b",
+        "muted": "#94a3b8"
+      }
+    },
+    "gradients": {
+      "hero_overlay": "linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.1) 100%)"
+    }
+  },
+  "layout": {
+    "spacing_scale": "Generous (2x standard)",
+    "container": "max-w-7xl mx-auto px-6 md:px-12",
+    "grid_system": {
+      "marketing": "Bento Grid (Asymmetric)",
+      "dashboard": "Dense Grid (Functional)"
+    },
+    "strategies": [
+      "Use 'p-8' to 'p-12' for section padding",
+      "Mobile-first: grid-cols-1 -> md:grid-cols-12",
+      "Optical alignment: Offset text if icon is round"
+    ]
+  },
+  "components": {
+    "marketing": {
+      "strategy": "Custom HTML + Tailwind",
+      "rules": [
+        "No Shadcn Cards for features - use raw divs with borders",
+        "Use 'Grid Borders' style: border-r border-b border-slate-200",
+        "Large typography: text-5xl to text-7xl for hero"
+      ]
+    },
+    "dashboard": {
+      "strategy": "Shadcn UI + Customization",
+      "rules": [
+        "Use Shadcn Card, Table, Form",
+        "Dense spacing: p-4 for cards",
+        "Sharp or minimal rounded corners (rounded-md)"
+      ]
+    },
+    "interactive": {
+      "buttons": "Pill-shaped or Sharp Rectangles. Hover: lift + shadow",
+      "inputs": "Shadcn Input. Focus: ring-2 ring-slate-900 ring-offset-2"
+    }
+  },
+  "visual_enhancers": {
+    "textures": "Subtle noise overlay on backgrounds (opacity 0.03)",
+    "borders": "1px solid slate-200 (Light Mode)",
+    "shadows": "shadow-xl for floating elements, shadow-sm for cards",
+    "glassmorphism": "backdrop-blur-xl bg-white/70 border border-white/20 (Sticky Nav)"
+  },
+  "motion": {
+    "library": "Framer Motion",
+    "defaults": {
+      "duration": 0.4,
+      "ease": [0.25, 0.1, 0.25, 1.0]
+    },
+    "scroll": "Lenis (Smooth Scrolling)",
+    "interactions": "Hover: scale(1.02) or y(-4px)"
+  },
+  "images": {
+    "hero": {
+      "url": "https://images.unsplash.com/photo-1763222208594-58426d30d3c4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBmcm9udCUyMGRvb3IlMjBob3VzZSUyMGV4dGVyaW9yJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc2ODk5NzIzMHww&ixlib=rb-4.1.0&q=85",
+      "alt": "Modern stone house with large UPVC windows",
+      "usage": "Hero Section Background or Split Layout"
+    },
+    "interior_showcase": {
+      "url": "https://images.unsplash.com/photo-1627383837679-6488f58969d5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjB1cHZjJTIwd2luZG93cyUyMGJyaWdodCUyMGxpdmluZyUyMHJvb20lMjBpbnRlcmlvcnxlbnwwfHx8fDE3Njg5OTcyMjl8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Bright living room with modern windows",
+      "usage": "Product Feature Section"
+    },
+    "about_team": {
+      "url": "https://images.unsplash.com/photo-1760963301666-582b92218a19?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwxfHxjb25zdHJ1Y3Rpb24lMjB0ZWFtJTIwYXJjaGl0ZWN0JTIwbWVldGluZyUyMHNpdGV8ZW58MHx8fHwxNzY4OTk3MjM2fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Construction team discussing plans",
+      "usage": "About Us Page"
+    },
+    "product_door": {
+      "url": "https://images.unsplash.com/photo-1759355787121-eaef014a501d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBmcm9udCUyMGRvb3IlMjBob3VzZSUyMGV4dGVyaW9yJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc2ODk5NzIzMHww&ixlib=rb-4.1.0&q=85",
+      "alt": "Modern garage and front door",
+      "usage": "Doors Category Card"
+    }
+  },
+  "universal_guidelines": [
+    "Do not use generic centered layouts.",
+    "Use 'Manrope' for all headings.",
+    "Use 'Inter' for all body text.",
+    "Primary color is Deep Slate Blue (#0f172a).",
+    "Accent color is Construction Orange (#f97316).",
+    "Use 'Grid Borders' style for feature sections.",
+    "Ensure all interactive elements have 'data-testid'.",
+    "Use 'sonner' for toasts.",
+    "Use 'lucide-react' for icons.",
+    "Mobile images max-height: 80vh."
+  ],
+  "instructions_to_main_agent": "Follow the 'E1' persona. Be bold with typography. Use the provided image URLs. Implement the 'Bento' grid for the landing page. Ensure the Admin Dashboard is functional and dense."
+}
