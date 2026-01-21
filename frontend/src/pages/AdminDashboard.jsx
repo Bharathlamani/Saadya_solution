@@ -206,7 +206,7 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-slate-50" data-testid="admin-dashboard">
       <nav className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-extrabold text-slate-900" data-testid="dashboard-title">Glazing Hub Admin</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900" data-testid="dashboard-title">Saadya Solution Admin</h1>
           <Button onClick={handleLogout} variant="outline" data-testid="logout-button">
             <LogOut size={20} className="mr-2" /> Logout
           </Button>
