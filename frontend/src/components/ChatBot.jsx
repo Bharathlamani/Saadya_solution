@@ -72,7 +72,7 @@ export default function ChatBot() {
       {isOpen && (
         <div
           data-testid="chatbot-window"
-          className="fixed bottom-6 right-6 w-96 h-[500px] bg-white rounded-lg shadow-2xl flex flex-col border border-slate-200 chat-bubble"
+          className="fixed bottom-6 right-6 w-96 h-[500px] bg-white rounded-lg shadow-2xl flex flex-col border border-slate-200 chat-bubble z-[9999]"
           style={{ maxWidth: "calc(100vw - 48px)" }}
         >
           <div className="bg-slate-900 text-white p-4 rounded-t-lg flex justify-between items-center">
