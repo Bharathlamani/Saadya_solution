@@ -1,26 +1,28 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict, EmailStr
-from typing import List, Optional
+from pydantic import BaseModel, EmailStr
+from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone, timedelta
 import jwt
 from passlib.context import CryptContext
 from emergentintegrations.llm.chat import LlmChat, UserMessage
-import asyncio
+from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest
+from database import (
+    init_db, get_db, Product as DBProduct, Service as DBService, 
+    Inquiry as DBInquiry, ChatMessage as DBChatMessage, 
+    AdminUser as DBAdminUser, PaymentTransaction as DBPaymentTransaction
+)
+from sqlalchemy import select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
-
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
@@ -31,19 +33,7 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 JWT_SECRET = os.environ.get('JWT_SECRET', 'secret-key')
 JWT_ALGORITHM = "HS256"
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
-
-class Product(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    category: str
-    description: str
-    features: List[str]
-    price_range: str
-    image_url: str
-    specifications: dict = Field(default_factory=dict)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    is_featured: bool = False
+STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
 
 class ProductCreate(BaseModel):
     name: str
@@ -52,36 +42,34 @@ class ProductCreate(BaseModel):
     features: List[str]
     price_range: str
     image_url: str
-    specifications: dict = Field(default_factory=dict)
+    specifications: dict = {}
     is_featured: bool = False
 
-class Service(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    title: str
+class ProductResponse(BaseModel):
+    id: str
+    name: str
+    category: str
     description: str
-    icon: str
-    features: List[str] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    features: List[str]
+    price_range: str
+    image_url: str
+    specifications: dict
+    is_featured: bool
+    created_at: datetime
 
 class ServiceCreate(BaseModel):
     title: str
     description: str
     icon: str
-    features: List[str] = Field(default_factory=list)
+    features: List[str] = []
 
-class Inquiry(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    email: EmailStr
-    phone: str
-    property_type: Optional[str] = None
-    project_timeline: Optional[str] = None
-    budget_range: Optional[str] = None
-    message: str
-    status: str = "new"
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+class ServiceResponse(BaseModel):
+    id: str
+    title: str
+    description: str
+    icon: str
+    features: List[str]
+    created_at: datetime
 
 class InquiryCreate(BaseModel):
     name: str
@@ -91,26 +79,25 @@ class InquiryCreate(BaseModel):
     project_timeline: Optional[str] = None
     budget_range: Optional[str] = None
     message: str
+    wants_to_pay_deposit: bool = False
 
-class ChatMessage(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    session_id: str
-    role: str
-    content: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+class InquiryResponse(BaseModel):
+    id: str
+    name: str
+    email: str
+    phone: str
+    property_type: Optional[str]
+    project_timeline: Optional[str]
+    budget_range: Optional[str]
+    message: str
+    status: str
+    payment_status: str
+    payment_session_id: Optional[str]
+    created_at: datetime
 
 class ChatRequest(BaseModel):
     message: str
     session_id: str
-
-class AdminUser(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    email: EmailStr
-    password_hash: str
-    name: str
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class AdminLogin(BaseModel):
     email: EmailStr
@@ -120,6 +107,10 @@ class AdminCreate(BaseModel):
     email: EmailStr
     password: str
     name: str
+
+class PaymentCheckoutRequest(BaseModel):
+    inquiry_id: str
+    origin_url: str
 
 def create_token(data: dict):
     to_encode = data.copy()
@@ -135,172 +126,233 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
 
+@app.on_event("startup")
+async def startup_event():
+    await init_db()
+    logging.info("Database initialized")
+
 @api_router.get("/")
 async def root():
     return {"message": "Glazing Hub API"}
 
 @api_router.post("/admin/register")
-async def register_admin(admin: AdminCreate):
-    existing = await db.admins.find_one({"email": admin.email}, {"_id": 0})
+async def register_admin(admin: AdminCreate, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(DBAdminUser).where(DBAdminUser.email == admin.email))
+    existing = result.scalar_one_or_none()
     if existing:
         raise HTTPException(status_code=400, detail="Admin already exists")
     
     password_hash = pwd_context.hash(admin.password)
-    admin_obj = AdminUser(
+    new_admin = DBAdminUser(
+        id=str(uuid.uuid4()),
         email=admin.email,
         password_hash=password_hash,
         name=admin.name
     )
     
-    doc = admin_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    await db.admins.insert_one(doc)
+    db.add(new_admin)
+    await db.commit()
     
-    token = create_token({"email": admin.email, "id": admin_obj.id})
+    token = create_token({"email": admin.email, "id": new_admin.id})
     return {"token": token, "admin": {"email": admin.email, "name": admin.name}}
 
 @api_router.post("/admin/login")
-async def login_admin(login: AdminLogin):
-    admin = await db.admins.find_one({"email": login.email}, {"_id": 0})
-    if not admin or not pwd_context.verify(login.password, admin['password_hash']):
+async def login_admin(login: AdminLogin, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(DBAdminUser).where(DBAdminUser.email == login.email))
+    admin = result.scalar_one_or_none()
+    if not admin or not pwd_context.verify(login.password, admin.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    token = create_token({"email": admin['email'], "id": admin['id']})
-    return {"token": token, "admin": {"email": admin['email'], "name": admin['name']}}
+    token = create_token({"email": admin.email, "id": admin.id})
+    return {"token": token, "admin": {"email": admin.email, "name": admin.name}}
 
-@api_router.get("/products", response_model=List[Product])
-async def get_products(category: Optional[str] = None, featured: Optional[bool] = None):
-    query = {}
+@api_router.get("/products", response_model=List[ProductResponse])
+async def get_products(
+    category: Optional[str] = None, 
+    featured: Optional[bool] = None,
+    db: AsyncSession = Depends(get_db)
+):
+    query = select(DBProduct)
     if category:
-        query['category'] = category
+        query = query.where(DBProduct.category == category)
     if featured is not None:
-        query['is_featured'] = featured
+        query = query.where(DBProduct.is_featured == featured)
     
-    products = await db.products.find(query, {"_id": 0}).to_list(100)
-    for product in products:
-        if isinstance(product.get('created_at'), str):
-            product['created_at'] = datetime.fromisoformat(product['created_at'])
+    result = await db.execute(query)
+    products = result.scalars().all()
     return products
 
-@api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str):
-    product = await db.products.find_one({"id": product_id}, {"_id": 0})
+@api_router.get("/products/{product_id}", response_model=ProductResponse)
+async def get_product(product_id: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(DBProduct).where(DBProduct.id == product_id))
+    product = result.scalar_one_or_none()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
-    if isinstance(product.get('created_at'), str):
-        product['created_at'] = datetime.fromisoformat(product['created_at'])
     return product
 
-@api_router.post("/products", response_model=Product)
-async def create_product(product: ProductCreate, user=Depends(verify_token)):
-    product_obj = Product(**product.model_dump())
-    doc = product_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    await db.products.insert_one(doc)
-    return product_obj
+@api_router.post("/products", response_model=ProductResponse)
+async def create_product(
+    product: ProductCreate, 
+    user=Depends(verify_token),
+    db: AsyncSession = Depends(get_db)
+):
+    new_product = DBProduct(
+        id=str(uuid.uuid4()),
+        **product.model_dump()
+    )
+    db.add(new_product)
+    await db.commit()
+    await db.refresh(new_product)
+    return new_product
 
-@api_router.put("/products/{product_id}", response_model=Product)
-async def update_product(product_id: str, product: ProductCreate, user=Depends(verify_token)):
-    existing = await db.products.find_one({"id": product_id}, {"_id": 0})
+@api_router.put("/products/{product_id}", response_model=ProductResponse)
+async def update_product(
+    product_id: str,
+    product: ProductCreate,
+    user=Depends(verify_token),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(DBProduct).where(DBProduct.id == product_id))
+    existing = result.scalar_one_or_none()
     if not existing:
         raise HTTPException(status_code=404, detail="Product not found")
     
-    update_data = product.model_dump()
-    await db.products.update_one({"id": product_id}, {"$set": update_data})
+    for key, value in product.model_dump().items():
+        setattr(existing, key, value)
     
-    updated = await db.products.find_one({"id": product_id}, {"_id": 0})
-    if isinstance(updated.get('created_at'), str):
-        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
-    return updated
+    await db.commit()
+    await db.refresh(existing)
+    return existing
 
 @api_router.delete("/products/{product_id}")
-async def delete_product(product_id: str, user=Depends(verify_token)):
-    result = await db.products.delete_one({"id": product_id})
-    if result.deleted_count == 0:
+async def delete_product(
+    product_id: str,
+    user=Depends(verify_token),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(DBProduct).where(DBProduct.id == product_id))
+    product = result.scalar_one_or_none()
+    if not product:
         raise HTTPException(status_code=404, detail="Product not found")
+    
+    await db.delete(product)
+    await db.commit()
     return {"message": "Product deleted"}
 
-@api_router.get("/services", response_model=List[Service])
-async def get_services():
-    services = await db.services.find({}, {"_id": 0}).to_list(100)
-    for service in services:
-        if isinstance(service.get('created_at'), str):
-            service['created_at'] = datetime.fromisoformat(service['created_at'])
+@api_router.get("/services", response_model=List[ServiceResponse])
+async def get_services(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(DBService))
+    services = result.scalars().all()
     return services
 
-@api_router.post("/services", response_model=Service)
-async def create_service(service: ServiceCreate, user=Depends(verify_token)):
-    service_obj = Service(**service.model_dump())
-    doc = service_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    await db.services.insert_one(doc)
-    return service_obj
+@api_router.post("/services", response_model=ServiceResponse)
+async def create_service(
+    service: ServiceCreate,
+    user=Depends(verify_token),
+    db: AsyncSession = Depends(get_db)
+):
+    new_service = DBService(
+        id=str(uuid.uuid4()),
+        **service.model_dump()
+    )
+    db.add(new_service)
+    await db.commit()
+    await db.refresh(new_service)
+    return new_service
 
-@api_router.put("/services/{service_id}", response_model=Service)
-async def update_service(service_id: str, service: ServiceCreate, user=Depends(verify_token)):
-    existing = await db.services.find_one({"id": service_id}, {"_id": 0})
+@api_router.put("/services/{service_id}", response_model=ServiceResponse)
+async def update_service(
+    service_id: str,
+    service: ServiceCreate,
+    user=Depends(verify_token),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(DBService).where(DBService.id == service_id))
+    existing = result.scalar_one_or_none()
     if not existing:
         raise HTTPException(status_code=404, detail="Service not found")
     
-    update_data = service.model_dump()
-    await db.services.update_one({"id": service_id}, {"$set": update_data})
+    for key, value in service.model_dump().items():
+        setattr(existing, key, value)
     
-    updated = await db.services.find_one({"id": service_id}, {"_id": 0})
-    if isinstance(updated.get('created_at'), str):
-        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
-    return updated
+    await db.commit()
+    await db.refresh(existing)
+    return existing
 
 @api_router.delete("/services/{service_id}")
-async def delete_service(service_id: str, user=Depends(verify_token)):
-    result = await db.services.delete_one({"id": service_id})
-    if result.deleted_count == 0:
+async def delete_service(
+    service_id: str,
+    user=Depends(verify_token),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(DBService).where(DBService.id == service_id))
+    service = result.scalar_one_or_none()
+    if not service:
         raise HTTPException(status_code=404, detail="Service not found")
+    
+    await db.delete(service)
+    await db.commit()
     return {"message": "Service deleted"}
 
-@api_router.post("/inquiries", response_model=Inquiry)
-async def create_inquiry(inquiry: InquiryCreate):
-    inquiry_obj = Inquiry(**inquiry.model_dump())
-    doc = inquiry_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    await db.inquiries.insert_one(doc)
-    return inquiry_obj
+@api_router.post("/inquiries", response_model=InquiryResponse)
+async def create_inquiry(inquiry: InquiryCreate, db: AsyncSession = Depends(get_db)):
+    new_inquiry = DBInquiry(
+        id=str(uuid.uuid4()),
+        name=inquiry.name,
+        email=inquiry.email,
+        phone=inquiry.phone,
+        property_type=inquiry.property_type,
+        project_timeline=inquiry.project_timeline,
+        budget_range=inquiry.budget_range,
+        message=inquiry.message,
+        payment_status='not_paid' if not inquiry.wants_to_pay_deposit else 'pending'
+    )
+    db.add(new_inquiry)
+    await db.commit()
+    await db.refresh(new_inquiry)
+    return new_inquiry
 
-@api_router.get("/inquiries", response_model=List[Inquiry])
-async def get_inquiries(user=Depends(verify_token)):
-    inquiries = await db.inquiries.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
-    for inquiry in inquiries:
-        if isinstance(inquiry.get('created_at'), str):
-            inquiry['created_at'] = datetime.fromisoformat(inquiry['created_at'])
+@api_router.get("/inquiries", response_model=List[InquiryResponse])
+async def get_inquiries(user=Depends(verify_token), db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(DBInquiry).order_by(DBInquiry.created_at.desc()))
+    inquiries = result.scalars().all()
     return inquiries
 
 @api_router.put("/inquiries/{inquiry_id}")
-async def update_inquiry_status(inquiry_id: str, status: str, user=Depends(verify_token)):
-    result = await db.inquiries.update_one({"id": inquiry_id}, {"$set": {"status": status}})
-    if result.modified_count == 0:
-        raise HTTPException(status_code=404, detail="Inquiry not found")
+async def update_inquiry_status(
+    inquiry_id: str,
+    status: str,
+    user=Depends(verify_token),
+    db: AsyncSession = Depends(get_db)
+):
+    await db.execute(
+        update(DBInquiry).where(DBInquiry.id == inquiry_id).values(status=status)
+    )
+    await db.commit()
     return {"message": "Status updated"}
 
 @api_router.post("/chat")
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, db: AsyncSession = Depends(get_db)):
     try:
-        user_message = ChatMessage(
+        user_message = DBChatMessage(
+            id=str(uuid.uuid4()),
             session_id=request.session_id,
             role="user",
             content=request.message
         )
+        db.add(user_message)
+        await db.commit()
         
-        doc = user_message.model_dump()
-        doc['timestamp'] = doc['timestamp'].isoformat()
-        await db.chat_messages.insert_one(doc)
+        result = await db.execute(
+            select(DBChatMessage)
+            .where(DBChatMessage.session_id == request.session_id)
+            .order_by(DBChatMessage.timestamp.desc())
+            .limit(10)
+        )
+        chat_history = list(reversed(result.scalars().all()))
         
-        chat_history = await db.chat_messages.find(
-            {"session_id": request.session_id},
-            {"_id": 0}
-        ).sort("timestamp", -1).limit(10).to_list(10)
-        chat_history.reverse()
-        
-        context_messages = "\n".join([
-            f"{msg['role']}: {msg['content']}" for msg in chat_history[:-1]
+        context_messages = "\\n".join([
+            f"{msg.role}: {msg.content}" for msg in chat_history[:-1]
         ])
         
         system_message = f"""You are a helpful UPVC windows and doors specialist for Glazing Hub. 
@@ -337,43 +389,168 @@ Provide helpful, concise responses. If customer seems ready, encourage them to f
         user_msg = UserMessage(text=request.message)
         response_text = await chat_instance.send_message(user_msg)
         
-        assistant_message = ChatMessage(
+        assistant_message = DBChatMessage(
+            id=str(uuid.uuid4()),
             session_id=request.session_id,
             role="assistant",
             content=response_text
         )
-        
-        doc = assistant_message.model_dump()
-        doc['timestamp'] = doc['timestamp'].isoformat()
-        await db.chat_messages.insert_one(doc)
+        db.add(assistant_message)
+        await db.commit()
         
         return {"response": response_text}
     except Exception as e:
         logging.error(f"Chat error: {str(e)}")
         raise HTTPException(status_code=500, detail="Chat service error")
 
-@api_router.get("/chat/sessions")
-async def get_chat_sessions(user=Depends(verify_token)):
-    pipeline = [
-        {"$sort": {"timestamp": -1}},
-        {"$group": {
-            "_id": "$session_id",
-            "last_message": {"$first": "$content"},
-            "last_timestamp": {"$first": "$timestamp"},
-            "message_count": {"$sum": 1}
-        }}
-    ]
-    sessions = await db.chat_messages.aggregate(pipeline).to_list(100)
-    return [{"session_id": s["_id"], "last_message": s["last_message"][:50], 
-             "message_count": s["message_count"]} for s in sessions]
+@api_router.post("/payment/checkout")
+async def create_checkout(
+    payment_request: PaymentCheckoutRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        result = await db.execute(select(DBInquiry).where(DBInquiry.id == payment_request.inquiry_id))
+        inquiry = result.scalar_one_or_none()
+        if not inquiry:
+            raise HTTPException(status_code=404, detail="Inquiry not found")
+        
+        deposit_amount = 100.00
+        currency = "gbp"
+        
+        host_url = payment_request.origin_url
+        success_url = f"{host_url}/payment-success?session_id={{CHECKOUT_SESSION_ID}}"
+        cancel_url = f"{host_url}/contact"
+        
+        webhook_url = f"{request.base_url}api/webhook/stripe"
+        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+        
+        checkout_request = CheckoutSessionRequest(
+            amount=deposit_amount,
+            currency=currency,
+            success_url=success_url,
+            cancel_url=cancel_url,
+            metadata={
+                "inquiry_id": payment_request.inquiry_id,
+                "customer_email": inquiry.email,
+                "customer_name": inquiry.name
+            }
+        )
+        
+        session: CheckoutSessionResponse = await stripe_checkout.create_checkout_session(checkout_request)
+        
+        payment_transaction = DBPaymentTransaction(
+            id=str(uuid.uuid4()),
+            inquiry_id=payment_request.inquiry_id,
+            session_id=session.session_id,
+            amount=deposit_amount,
+            currency=currency,
+            payment_status='pending',
+            status='initiated',
+            metadata={"inquiry_id": payment_request.inquiry_id}
+        )
+        db.add(payment_transaction)
+        
+        await db.execute(
+            update(DBInquiry)
+            .where(DBInquiry.id == payment_request.inquiry_id)
+            .values(payment_session_id=session.session_id, payment_status='pending')
+        )
+        
+        await db.commit()
+        
+        return {"url": session.url, "session_id": session.session_id}
+    except Exception as e:
+        logging.error(f"Checkout error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-@api_router.get("/chat/{session_id}")
-async def get_chat_history(session_id: str, user=Depends(verify_token)):
-    messages = await db.chat_messages.find(
-        {"session_id": session_id},
-        {"_id": 0}
-    ).sort("timestamp", 1).to_list(1000)
-    return messages
+@api_router.get("/payment/status/{session_id}")
+async def check_payment_status(session_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    try:
+        result = await db.execute(
+            select(DBPaymentTransaction).where(DBPaymentTransaction.session_id == session_id)
+        )
+        transaction = result.scalar_one_or_none()
+        if not transaction:
+            raise HTTPException(status_code=404, detail="Transaction not found")
+        
+        if transaction.payment_status == 'paid':
+            return {
+                "status": "complete",
+                "payment_status": "paid",
+                "amount": transaction.amount,
+                "currency": transaction.currency
+            }
+        
+        webhook_url = f"{request.base_url}api/webhook/stripe"
+        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+        
+        checkout_status: CheckoutStatusResponse = await stripe_checkout.get_checkout_status(session_id)
+        
+        if checkout_status.payment_status == 'paid' and transaction.payment_status != 'paid':
+            await db.execute(
+                update(DBPaymentTransaction)
+                .where(DBPaymentTransaction.session_id == session_id)
+                .values(payment_status='paid', status='complete')
+            )
+            
+            if transaction.inquiry_id:
+                await db.execute(
+                    update(DBInquiry)
+                    .where(DBInquiry.id == transaction.inquiry_id)
+                    .values(payment_status='paid')
+                )
+            
+            await db.commit()
+        
+        return {
+            "status": checkout_status.status,
+            "payment_status": checkout_status.payment_status,
+            "amount": checkout_status.amount_total / 100,
+            "currency": checkout_status.currency
+        }
+    except Exception as e:
+        logging.error(f"Status check error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request, db: AsyncSession = Depends(get_db)):
+    try:
+        webhook_url = f"{request.base_url}api/webhook/stripe"
+        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+        
+        body = await request.body()
+        signature = request.headers.get("Stripe-Signature")
+        
+        webhook_response = await stripe_checkout.handle_webhook(body, signature)
+        
+        if webhook_response.payment_status == 'paid':
+            result = await db.execute(
+                select(DBPaymentTransaction)
+                .where(DBPaymentTransaction.session_id == webhook_response.session_id)
+            )
+            transaction = result.scalar_one_or_none()
+            
+            if transaction and transaction.payment_status != 'paid':
+                await db.execute(
+                    update(DBPaymentTransaction)
+                    .where(DBPaymentTransaction.session_id == webhook_response.session_id)
+                    .values(payment_status='paid', status='complete')
+                )
+                
+                if transaction.inquiry_id:
+                    await db.execute(
+                        update(DBInquiry)
+                        .where(DBInquiry.id == transaction.inquiry_id)
+                        .values(payment_status='paid')
+                    )
+                
+                await db.commit()
+        
+        return {"status": "success"}
+    except Exception as e:
+        logging.error(f"Webhook error: {str(e)}")
+        return {"status": "error", "message": str(e)}
 
 app.include_router(api_router)
 
@@ -390,7 +567,3 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
-
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
