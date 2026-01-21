@@ -42,7 +42,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail size={16} className="text-orange-500" />
-                <span className="text-slate-400" data-testid="footer-email">info@glazinghub.com</span>
+                <span className="text-slate-400" data-testid="footer-email">info@saadyasolution.com</span>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin size={16} className="text-orange-500" />
