@@ -445,7 +445,7 @@ async def create_checkout(
         
         session: CheckoutSessionResponse = await stripe_checkout.create_checkout_session(checkout_request)
         
-            payment_transaction = DBPaymentTransaction(
+        payment_transaction = DBPaymentTransaction(
             id=str(uuid.uuid4()),
             inquiry_id=payment_request.inquiry_id,
             session_id=session.session_id,
