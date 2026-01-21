@@ -77,8 +77,8 @@ export default function ChatBot() {
         >
           <div className="bg-slate-900 text-white p-4 rounded-t-lg flex justify-between items-center">
             <div>
-              <h3 className="font-semibold" data-testid="chatbot-title">Glazing Hub Assistant</h3>
-              <p className="text-xs text-slate-300">Ask about our products</p>
+              <h3 className="font-semibold" data-testid="chatbot-title">Saadya Solution Assistant</h3>
+              <p className="text-xs text-slate-300">Ask about our windows</p>
             </div>
             <Button
               data-testid="chatbot-close-button"
