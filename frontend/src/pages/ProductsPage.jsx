@@ -15,8 +15,6 @@ export default function ProductsPage() {
   const categories = [
     { value: "all", label: "All Products" },
     { value: "Windows", label: "Windows" },
-    { value: "Doors", label: "Doors" },
-    { value: "Conservatories", label: "Conservatories" },
     { value: "Other", label: "Other" },
   ];
 
