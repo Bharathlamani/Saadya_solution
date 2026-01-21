@@ -26,42 +26,24 @@ async def seed_database():
             ),
             DBProduct(
                 id="prod-002",
-                name="French Patio Door",
-                category="Doors",
-                description="Elegant double doors that open outward, perfect for connecting indoor and outdoor spaces.",
-                features=[
-                    "Smooth gliding operation",
-                    "Weather-resistant seals",
-                    "High-security multi-point locks",
-                    "Low threshold options available",
-                    "Custom sizes available",
-                    "Energy efficient double glazing"
-                ],
-                price_range="£1,200 - £2,500",
-                image_url="https://images.unsplash.com/photo-1759355787121-eaef014a501d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBmcm9udCUyMGRvb3IlMjBob3VzZSUyMGV4dGVyaW9yJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc2ODk5NzIzMHww&ixlib=rb-4.1.0&q=85",
-                specifications={"Material": "UPVC", "Opening": "French style", "Security": "Multi-point locking", "Threshold": "Low or standard"},
-                is_featured=True
-            ),
-            DBProduct(
-                id="prod-003",
-                name="Sliding Patio Door",
-                category="Doors",
-                description="Space-saving sliding doors with large glass panels for maximum natural light.",
+                name="Sliding UPVC Window",
+                category="Windows",
+                description="Modern space-saving sliding windows with smooth operation and large glass panels for maximum natural light.",
                 features=[
                     "Smooth sliding mechanism",
                     "Large glass area for natural light",
                     "Space-saving design",
                     "High security inline locks",
                     "Low maintenance UPVC",
-                    "Available in 2, 3, or 4 panel configurations"
+                    "Available in 2 or 3 panel configurations"
                 ],
-                price_range="£1,500 - £3,200",
-                image_url="https://images.unsplash.com/photo-1763222208594-58426d30d3c4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBmcm9udCUyMGRvb3IlMjBob3VzZSUyMGV4dGVyaW9yJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc2ODk5NzIzMHww&ixlib=rb-4.1.0&q=85",
-                specifications={"Material": "UPVC", "Panels": "2-4 panels", "Glass Type": "Double glazed", "Security": "Inline locking"},
+                price_range="£600 - £1,200 per window",
+                image_url="https://images.unsplash.com/photo-1627383837679-6488f58969d5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjB1cHZjJTIwd2luZG93cyUyMGJyaWdodCUyMGxpdmluZyUyMHJvb20lMjBpbnRlcmlvcnxlbnwwfHx8fDE3Njg5OTcyMjl8MA&ixlib=rb-4.1.0&q=85",
+                specifications={"Material": "UPVC", "Style": "Sliding", "Glass Type": "Double glazed", "Security": "Inline locking"},
                 is_featured=True
             ),
             DBProduct(
-                id="prod-004",
+                id="prod-003",
                 name="Tilt & Turn Window",
                 category="Windows",
                 description="Versatile window that tilts for ventilation or turns fully for easy cleaning.",
@@ -76,24 +58,42 @@ async def seed_database():
                 price_range="£550 - £950 per window",
                 image_url="https://images.unsplash.com/photo-1627383837679-6488f58969d5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjB1cHZjJTIwd2luZG93cyUyMGJyaWdodCUyMGxpdmluZyUyMHJvb20lMjBpbnRlcmlvcnxlbnwwfHx8fDE3Njg5OTcyMjl8MA&ixlib=rb-4.1.0&q=85",
                 specifications={"Material": "UPVC", "Opening": "Tilt and Turn", "Energy Rating": "A+", "Security": "Multi-point locking"},
+                is_featured=True
+            ),
+            DBProduct(
+                id="prod-004",
+                name="Bay UPVC Window",
+                category="Windows",
+                description="Traditional bay window design adds character and extra space to any room.",
+                features=[
+                    "Adds floor space and light",
+                    "3 or 5 facet configurations",
+                    "Energy efficient glazing",
+                    "Custom angles available",
+                    "Secure locking on all panels",
+                    "Maintenance-free UPVC"
+                ],
+                price_range="£1,200 - £2,500",
+                image_url="https://images.unsplash.com/photo-1627383837679-6488f58969d5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjB1cHZjJTIwd2luZG93cyUyMGJyaWdodCUyMGxpdmluZyUyMHJvb20lMjBpbnRlcmlvcnxlbnwwfHx8fDE3Njg5OTcyMjl8MA&ixlib=rb-4.1.0&q=85",
+                specifications={"Material": "UPVC", "Style": "Bay", "Glass Type": "Double Glazed", "Configuration": "3 or 5 facet"},
                 is_featured=False
             ),
             DBProduct(
                 id="prod-005",
-                name="UPVC Front Door",
-                category="Doors",
-                description="Secure and stylish entrance door with multiple design options.",
+                name="Sash UPVC Window",
+                category="Windows",
+                description="Traditional sash window style with modern UPVC benefits and energy efficiency.",
                 features=[
-                    "High-security multi-point locks",
-                    "Reinforced door frame",
-                    "Wide range of colors and designs",
-                    "Anti-snap cylinder locks",
-                    "Thermally efficient",
-                    "PAS 24 security tested"
+                    "Classic Victorian/Georgian style",
+                    "Smooth vertical sliding",
+                    "Spring balance or weight system",
+                    "A+ energy rating",
+                    "Secure tilt mechanism",
+                    "Conservation area approved"
                 ],
-                price_range="£800 - £1,600",
-                image_url="https://images.unsplash.com/photo-1759355787121-eaef014a501d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBmcm9udCUyMGRvb3IlMjBob3VzZSUyMGV4dGVyaW9yJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc2ODk5NzIzMHww&ixlib=rb-4.1.0&q=85",
-                specifications={"Material": "UPVC", "Security": "PAS 24 tested", "Glazing": "Double or triple", "Colors": "Multiple options"},
+                price_range="£700 - £1,400 per window",
+                image_url="https://images.unsplash.com/photo-1627383837679-6488f58969d5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjB1cHZjJTIwd2luZG93cyUyMGJyaWdodCUyMGxpdmluZyUyMHJvb20lMjBpbnRlcmlvcnxlbnwwfHx8fDE3Njg5OTcyMjl8MA&ixlib=rb-4.1.0&q=85",
+                specifications={"Material": "UPVC", "Style": "Sash", "Opening": "Vertical sliding", "Energy Rating": "A+"},
                 is_featured=False
             )
         ]
