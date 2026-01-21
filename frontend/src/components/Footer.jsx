@@ -7,9 +7,9 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <h3 className="text-2xl font-extrabold mb-4" data-testid="footer-logo">Glazing Hub</h3>
+            <h3 className="text-2xl font-extrabold mb-4" data-testid="footer-logo">Saadya Solution</h3>
             <p className="text-slate-400 text-sm">
-              Professional UPVC windows and doors solutions for your home and business.
+              Professional UPVC windows solutions for your home and business.
             </p>
           </div>
 
