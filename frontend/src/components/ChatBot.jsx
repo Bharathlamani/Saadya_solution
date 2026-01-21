@@ -63,7 +63,7 @@ export default function ChatBot() {
         <Button
           data-testid="chatbot-open-button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 h-14 w-14 rounded-full bg-orange-500 hover:bg-orange-600 shadow-xl btn-hover"
+          className="fixed bottom-6 right-6 h-14 w-14 rounded-full bg-orange-500 hover:bg-orange-600 shadow-xl btn-hover z-[9999]"
         >
           <MessageCircle size={24} />
         </Button>
