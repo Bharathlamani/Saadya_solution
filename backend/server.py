@@ -133,7 +133,7 @@ async def startup_event():
 
 @api_router.get("/")
 async def root():
-    return {"message": "Glazing Hub API"}
+    return {"message": "Saadya Solution API"}
 
 @api_router.post("/admin/register")
 async def register_admin(admin: AdminCreate, db: AsyncSession = Depends(get_db)):
