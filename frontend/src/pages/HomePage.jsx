@@ -55,10 +55,10 @@ export default function HomePage() {
               Premium UPVC Solutions
             </p>
             <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-white tracking-tight leading-none mb-6" data-testid="hero-title">
-              Transform Your Home with Quality Windows & Doors
+              Transform Your Home with Quality UPVC Windows
             </h1>
             <p className="text-lg text-slate-200 leading-relaxed mb-8 max-w-2xl" data-testid="hero-description">
-              Energy-efficient UPVC windows and doors with A+ ratings, 10-year guarantee, and expert installation. Enhance your home's comfort and value.
+              Energy-efficient UPVC windows with A+ ratings, 10-year guarantee, and expert installation. Enhance your home's comfort and value.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link to="/contact">
