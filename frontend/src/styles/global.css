@@ -1,0 +1,64 @@
+/**
+ * Global Styles
+ * Main stylesheet that imports all style modules
+ * 
+ * Import Order:
+ * 1. Tailwind directives
+ * 2. CSS Variables
+ * 3. Base/Reset styles
+ * 4. Component styles
+ * 5. Page styles
+ * 6. Utility styles
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CSS Variables */
+@import './variables.css';
+
+/* Base Styles */
+@import './base/reset.css';
+
+/* Component Styles */
+@import './components/components.css';
+
+/* Page Styles */
+@import './pages/pages.css';
+
+/* Utility Styles */
+@import './utilities/utilities.css';
+
+/**
+ * Application Root Styles
+ */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.App {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/**
+ * Print Styles
+ */
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

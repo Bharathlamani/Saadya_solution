@@ -63,7 +63,7 @@ export default function ChatBot() {
         <Button
           data-testid="chatbot-open-button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 h-14 w-14 rounded-full bg-orange-500 hover:bg-orange-600 shadow-xl btn-hover z-[9999]"
+          className="fixed bottom-6 right-6 h-14 w-14 rounded-full bg-black hover:bg-slate-800 shadow-xl btn-hover z-[9999]"
         >
           <MessageCircle size={24} />
         </Button>
@@ -72,7 +72,7 @@ export default function ChatBot() {
       {isOpen && (
         <div
           data-testid="chatbot-window"
-          className="fixed bottom-6 right-6 w-96 h-[500px] bg-white rounded-lg shadow-2xl flex flex-col border border-slate-200 chat-bubble z-[9999]"
+          className="fixed bottom-6 right-6 w-96 h-[500px] bg-white rounded-lg shadow-2xl flex flex-col border-2 border-blue-600 chat-bubble z-[9999]"
           style={{ maxWidth: "calc(100vw - 48px)" }}
         >
           <div className="bg-slate-900 text-white p-4 rounded-t-lg flex justify-between items-center">
@@ -102,7 +102,7 @@ export default function ChatBot() {
                   <div
                     className={`max-w-[80%] p-3 rounded-lg ${
                       msg.role === "user"
-                        ? "bg-orange-500 text-white"
+                        ? "bg-black text-white"
                         : "bg-slate-100 text-slate-900"
                     }`}
                   >
@@ -129,12 +129,13 @@ export default function ChatBot() {
                 onKeyPress={(e) => e.key === "Enter" && sendMessage()}
                 placeholder="Type your message..."
                 disabled={loading}
+                className="border-2 border-blue-500 bg-white text-gray-900"
               />
               <Button
                 data-testid="chatbot-send-button"
                 onClick={sendMessage}
                 disabled={loading || !input.trim()}
-                className="bg-orange-500 hover:bg-orange-600"
+                className="bg-slate-400 hover:bg-slate-500 text-white"
               >
                 <Send size={20} />
               </Button>

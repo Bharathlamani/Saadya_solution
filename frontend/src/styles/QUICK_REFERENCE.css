@@ -1,0 +1,334 @@
+/**
+ * QUICK REFERENCE - CSS CLASSES & VARIABLES
+ * Copy-paste commonly used classes and variables
+ */
+
+/* ==================== COLORS ==================== */
+
+/* PRIMARY COLOR (Teal) */
+color: var(--color-primary-dark);      /* #10644a - Darkest teal */
+color: var(--color-primary);            /* #148c61 - Medium teal */
+color: var(--color-primary-light);      /* #24ad83 - Light teal */
+
+/* SECONDARY COLOR (Orange) */
+color: var(--color-secondary);          /* #f97316 - Orange */
+color: var(--color-secondary-dark);     /* #ea580c - Dark orange */
+
+/* BACKGROUNDS */
+background-color: var(--color-white);   /* #ffffff */
+background-color: var(--color-gray-50); /* #f9fafb - Very light */
+background-color: var(--color-gray-100);/* #f3f4f6 - Light */
+background-color: var(--color-dark-bg); /* #1a1a1a - Dark */
+
+/* STATUS COLORS */
+color: var(--color-success);            /* #10b981 - Green */
+color: var(--color-warning);            /* #f59e0b - Yellow */
+color: var(--color-error);              /* #ef4444 - Red */
+color: var(--color-info);               /* #3b82f6 - Blue */
+
+/* GRADIENTS */
+background: var(--gradient-primary);     /* Teal gradient */
+background: var(--gradient-secondary);   /* Orange gradient */
+background: var(--gradient-light);       /* Light overlay */
+
+/* ==================== SPACING ==================== */
+
+padding: var(--spacing-xs);     /* 4px */
+padding: var(--spacing-sm);     /* 8px */
+padding: var(--spacing-md);     /* 16px */
+padding: var(--spacing-lg);     /* 24px */
+padding: var(--spacing-xl);     /* 32px */
+padding: var(--spacing-2xl);    /* 48px */
+padding: var(--spacing-3xl);    /* 64px */
+
+gap: var(--spacing-md);         /* For flexbox/grid gaps */
+margin-bottom: var(--spacing-lg); /* For vertical rhythm */
+
+/* ==================== TYPOGRAPHY ==================== */
+
+/* Sizes */
+font-size: var(--font-size-xs);     /* 12px */
+font-size: var(--font-size-sm);     /* 14px */
+font-size: var(--font-size-base);   /* 16px */
+font-size: var(--font-size-lg);     /* 18px */
+font-size: var(--font-size-xl);     /* 20px */
+font-size: var(--font-size-2xl);    /* 24px */
+font-size: var(--font-size-3xl);    /* 30px */
+
+/* Weights */
+font-weight: var(--font-weight-normal);     /* 400 */
+font-weight: var(--font-weight-medium);     /* 500 */
+font-weight: var(--font-weight-semibold);   /* 600 */
+font-weight: var(--font-weight-bold);       /* 700 */
+
+/* ==================== BUTTONS ==================== */
+
+/* HTML: <button class="btn btn-primary">Click</button> */
+
+.btn              /* Default button */
+.btn-primary      /* Teal button (main CTA) */
+.btn-secondary    /* Orange button (secondary CTA) */
+.btn-outline      /* Outlined button */
+.btn-white        /* White button */
+.btn-lg           /* Large button */
+.btn-full         /* Full-width button */
+
+/* ==================== CARDS ==================== */
+
+/* HTML: <div class="card"> */
+
+.card              /* Basic card */
+.card-header       /* Card header area */
+.card-body         /* Card main content */
+.card-footer       /* Card footer area */
+.admin-card        /* Admin-styled card */
+
+/* ==================== FORMS ==================== */
+
+/* HTML:
+<div class="form-group">
+    <label class="form-label">Label</label>
+    <input type="text" class="form-input" />
+</div>
+*/
+
+.form-group        /* Form field container */
+.form-label        /* Label styling */
+.form-input        /* Text input */
+.form-select       /* Select dropdown */
+.form-textarea     /* Textarea */
+.form-container    /* Form wrapper */
+.form-grid         /* Single column form grid */
+.form-grid-2       /* Two column form grid */
+
+/* ==================== LAYOUT ==================== */
+
+/* HTML: <nav class="navbar"> */
+
+.navbar            /* Fixed navbar */
+.navbar-link       /* Navbar link */
+.navbar-cta        /* CTA button in navbar */
+.admin-navbar      /* Admin navbar */
+
+/* HTML: <section class="section section-primary"> */
+
+.section           /* Generic section */
+.section-primary   /* Teal background section */
+.section-white     /* White background section */
+.section-gray      /* Gray background section */
+.section-container /* Section wrapper (max-width) */
+
+/* ==================== HEADERS ==================== */
+
+/* HTML: <header class="header header-primary"> */
+
+.header            /* Generic header */
+.header-primary    /* Primary colored header */
+.section-header    /* Section heading */
+
+/* ==================== GRIDS ==================== */
+
+/* HTML: <div class="grid-3"> */
+
+.grid-2           /* 2-column responsive grid */
+.grid-3           /* 3-column responsive grid */
+.grid-4           /* 4-column responsive grid */
+
+/* ==================== IMAGES ==================== */
+
+/* HTML: <img src="..." class="product-image" /> */
+
+.product-image     /* Product image container */
+.image-container   /* Generic image container */
+.aspect-video      /* 16:9 aspect ratio */
+.aspect-square     /* 1:1 aspect ratio */
+
+/* ==================== BADGES ==================== */
+
+/* HTML: <span class="badge badge-primary">New</span> */
+
+.badge             /* Basic badge */
+.badge-primary     /* Teal badge */
+.badge-secondary   /* Orange badge */
+.badge-success     /* Green badge */
+
+/* ==================== UTILITIES ==================== */
+
+/* Text Colors */
+.text-primary      /* Teal text */
+.text-secondary    /* Orange text */
+.text-white        /* White text */
+.text-gray-600     /* Medium gray text */
+
+/* Background Colors */
+.bg-primary        /* Teal background */
+.bg-white          /* White background */
+.bg-gray-100       /* Light gray background */
+
+/* Shadows */
+box-shadow: var(--shadow-sm);    /* Small shadow */
+box-shadow: var(--shadow-base);  /* Default shadow */
+box-shadow: var(--shadow-lg);    /* Large shadow */
+box-shadow: var(--shadow-2xl);   /* Extra large shadow */
+
+/* Borders */
+border-radius: var(--border-radius-lg);    /* Large radius */
+border-radius: var(--border-radius-full);  /* Fully rounded */
+border: var(--border-width) solid var(--border-color);
+
+/* ==================== TRANSITIONS ==================== */
+
+transition: all var(--transition-fast);  /* Quick */
+transition: all var(--transition-base);  /* Normal */
+transition: all var(--transition-slow);  /* Slow */
+
+/* ==================== ANIMATIONS ==================== */
+
+/* HTML: <div class="animated-element"> */
+
+/* Pre-built animations in layouts.css: */
+animation: slideUp var(--transition-base);
+animation: pulseGlow var(--transition-slow) infinite;
+animation: spin 0.8s linear infinite;
+
+/* ==================== RESPONSIVE ==================== */
+
+/* Mobile first - then add media queries: */
+
+@media (min-width: 640px) {
+    /* Tablet styles */
+}
+
+@media (min-width: 768px) {
+    /* Medium desktop */
+}
+
+@media (min-width: 1024px) {
+    /* Large desktop */
+}
+
+@media (min-width: 1280px) {
+    /* Extra large desktop */
+}
+
+/* ==================== Z-INDEX ==================== */
+
+z-index: var(--z-dropdown);  /* 1000 - Dropdowns */
+z-index: var(--z-fixed);     /* 1030 - Fixed elements */
+z-index: var(--z-modal);     /* 1050 - Modals */
+
+/* ==================== COMMON PATTERNS ==================== */
+
+/* Full-width hero section */
+.hero {
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gradient-primary);
+}
+
+/* Centered container */
+.container {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+}
+
+/* Flexbox centering */
+.center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Card hover effect */
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Smooth hover transition */
+transition: all var(--transition-base);
+
+/* ==================== COMPONENT COMBINATIONS ==================== */
+
+/* Primary CTA Button */
+<button class="btn btn-primary btn-lg">
+    Get Started
+</button>
+
+/* Feature Card */
+<div class="card">
+    <div class="card-header">Feature</div>
+    <div class="card-body">
+        <h3>Title</h3>
+        <p>Description</p>
+    </div>
+</div>
+
+/* Product Grid */
+<div class="grid-3">
+    <div class="product-card">
+        <img src="..." class="product-image" />
+        <div class="product-details">
+            <span class="product-category">Category</span>
+            <h4 class="product-name">Product Name</h4>
+            <p class="product-description">Description</p>
+            <span class="product-price">$99.99</span>
+        </div>
+    </div>
+</div>
+
+/* Contact Form */
+<div class="form-container">
+    <form class="form-grid">
+        <div class="form-group">
+            <label class="form-label">Name</label>
+            <input class="form-input" type="text" placeholder="Your name" />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" placeholder="Your message"></textarea>
+        </div>
+        <button class="btn btn-primary btn-full">Send</button>
+    </form>
+</div>
+
+/* Hero Section */
+<section class="hero">
+    <div class="hero-content">
+        <h1>Welcome</h1>
+        <p>Amazing tagline here</p>
+        <div class="hero-buttons">
+            <button class="btn btn-primary">Primary</button>
+            <button class="btn btn-outline">Secondary</button>
+        </div>
+    </div>
+</section>
+
+/* ==================== QUICK TIPS ==================== */
+
+/* Always use CSS variables instead of hardcoding colors */
+✅ color: var(--color-primary);
+❌ color: #10644a;
+
+/* Combine classes for variations */
+✅ <button class="btn btn-primary btn-lg">
+❌ <button style="...many inline styles...">
+
+/* Use max-width containers for better readability */
+✅ <div class="section-container">
+❌ <div style="max-width: 80rem; margin: 0 auto;">
+
+/* Mobile-first responsive approach */
+✅ Default styles for mobile, @media (min-width: 640px) for tablet
+❌ Desktop styles by default, @media (max-width: 640px) for mobile
+
+/* Keep spacing consistent using spacing system */
+✅ padding: var(--spacing-lg);
+❌ padding: 24px;

@@ -1,0 +1,26 @@
+services:
+  mysql:
+    image: mysql:8.0.35
+    container_name: saadya_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: saadya_db
+      MYSQL_USER: saadya_bharath_user
+      MYSQL_PASSWORD: CyVjK8-U6TdxGV#7
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    networks:
+      - saadya_network
+
+networks:
+  saadya_network:
+    driver: bridge
+
+volumes:
+  mysql_data:

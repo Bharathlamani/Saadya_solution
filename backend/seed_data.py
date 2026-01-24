@@ -1,9 +1,13 @@
 import asyncio
-from database import AsyncSessionLocal, Product as DBProduct, Service as DBService
+from database import AsyncSessionLocal, Product as DBProduct, Service as DBService, init_db
 from datetime import datetime, timezone
 import uuid
 
 async def seed_database():
+    # Create all tables first
+    await init_db()
+    print("✓ Database tables created")
+    
     async with AsyncSessionLocal() as db:
         products = [
             DBProduct(
