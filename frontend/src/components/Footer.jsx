@@ -3,7 +3,7 @@ import { Mail, Phone, MapPin } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-800 text-white border-t border-gray-700" data-testid="main-footer">
+    <footer className="text-white border-t" style={{backgroundColor: 'rgb(17 24 39)', borderColor: '#333'}} data-testid="main-footer">
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
@@ -52,7 +52,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-gray-700 mt-8 pt-8 text-center text-sm text-gray-400">
+        <div className="border-t mt-8 pt-8 text-center text-sm text-gray-400" style={{borderColor: '#333'}}>
           <p data-testid="footer-copyright">© 2025 Saadya Solution. All rights reserved.</p>
         </div>
       </div>
